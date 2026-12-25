@@ -72,3 +72,6 @@ Local end-to-end on this machine: 12/12 helper tests pass, and the three shards 
 
 - Repository: https://github.com/Gsj0/gh-actions-test-matrix
 - Tags: #QA #Testing #GitHubActions #CI
+- Write-up: https://dev.to/usifz/six-test-files-three-shards-and-a-3-win-67e
+- Bluesky: https://bsky.app/profile/usifz.bsky.social/post/3n5ig34ewcc2x
+- X post: pending (X is quiet this week)
