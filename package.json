@@ -1,0 +1,16 @@
+{
+  "name": "gh-actions-test-matrix",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A test matrix that is planned from measured durations, not from file order",
+  "scripts": {
+    "test": "node --test test/matrix.test.mjs",
+    "measure": "node scripts/matrix-cli.mjs measure",
+    "plan": "node scripts/matrix-cli.mjs plan --shards 3",
+    "shard": "node scripts/matrix-cli.mjs run --shards 3 --shard"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
