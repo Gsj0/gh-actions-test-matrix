@@ -1,0 +1,26 @@
+[
+  {
+    "file": "test/areas/auth.test.mjs",
+    "durationMs": 106
+  },
+  {
+    "file": "test/areas/cart.test.mjs",
+    "durationMs": 186
+  },
+  {
+    "file": "test/areas/checkout.test.mjs",
+    "durationMs": 167
+  },
+  {
+    "file": "test/areas/inventory.test.mjs",
+    "durationMs": 126
+  },
+  {
+    "file": "test/areas/notifications.test.mjs",
+    "durationMs": 92
+  },
+  {
+    "file": "test/areas/search.test.mjs",
+    "durationMs": 85
+  }
+]
