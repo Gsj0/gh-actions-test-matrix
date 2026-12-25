@@ -1,0 +1,83 @@
+name: Test matrix
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  plan:
+    name: Measure and plan the shards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Measure every area file
+        run: node scripts/matrix-cli.mjs measure
+      - name: Plan the shards from those measurements
+        run: node scripts/matrix-cli.mjs plan --shards 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timings
+          path: results/timings.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan
+          path: results/plan.md
+
+  shards:
+    name: ${{ matrix.os }} / node ${{ matrix.node }} / shard ${{ matrix.shard }}
+    needs: plan
+    runs-on: ${{ matrix.os }}
+    strategy:
+      # One red shard must not cancel the others: the point of a matrix is to see every cell.
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [18, 20, 22]
+        shard: [1, 2, 3]
+        # Windows only needs one Node version to prove the code is portable.
+        exclude:
+          - os: windows-latest
+            node: 18
+          - os: windows-latest
+            node: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Take the timings the plan job measured
+        uses: actions/download-artifact@v4
+        with:
+          name: timings
+          path: results
+      - name: Run this shard
+        run: node scripts/matrix-cli.mjs run --shards 3 --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ matrix.os }}-node${{ matrix.node }}-${{ matrix.shard }}
+          path: results/shard-${{ matrix.shard }}.json
+
+  merge:
+    name: Merge the shard results
+    needs: shards
+    # Runs even when a shard failed, so the summary says which one.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: results/raw
+          merge-multiple: true
+      - name: Merge and gate
+        run: node scripts/matrix-cli.mjs merge
